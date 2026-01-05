@@ -37,9 +37,22 @@ export default function ContestManageDashboard() {
         const res = await listContests({});
         const all = res.data || [];
         const own = all.filter(c => c.creator?._id === user?._id);
-        setContests(own);
-        if (own.length > 0 && !selectedContest) {
-          setSelectedContest(own[0]);
+
+        // Sort contests: ONGOING first, then UPCOMING, then ENDED
+        const statusOrder = { ONGOING: 0, UPCOMING: 1, ENDED: 2 };
+        const sorted = [...own].sort((a, b) => {
+          const aStatus = statusOrder[a.status] ?? 99;
+          const bStatus = statusOrder[b.status] ?? 99;
+          if (aStatus !== bStatus) return aStatus - bStatus;
+          // If same status, sort by start time (earlier first)
+          const aTime = a.startTime ? new Date(a.startTime).getTime() : 0;
+          const bTime = b.startTime ? new Date(b.startTime).getTime() : 0;
+          return aTime - bTime;
+        });
+
+        setContests(sorted);
+        if (sorted.length > 0 && !selectedContest) {
+          setSelectedContest(sorted[0]);
         }
       } catch (e) {
         setError(e.response?.data?.message || e.message);

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api from '../../lib/api';
 import { submitContest } from '../../lib/contestApi';
 import toast from 'react-hot-toast';
@@ -7,6 +7,8 @@ import toast from 'react-hot-toast';
 const ContestSummaryPage = () => {
   const { contestId } = useParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const autoConfirm = state?.autoConfirm;
   const [loading, setLoading] = useState(true);
   const [contest, setContest] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -16,6 +18,13 @@ const ContestSummaryPage = () => {
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(null);
+
+  // If navigated from assessment with autoConfirm flag, open confirmation popup immediately
+  useEffect(() => {
+    if (autoConfirm) {
+      setShowConfirmPopup(true);
+    }
+  }, [autoConfirm]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -258,6 +267,5 @@ const ContestSummaryPage = () => {
     </div>
   );
 };
-
 export default ContestSummaryPage;
 

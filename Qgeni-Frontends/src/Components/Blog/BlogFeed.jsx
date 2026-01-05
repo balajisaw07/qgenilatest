@@ -317,13 +317,13 @@ ${!postText?.trim() || isPosting
     <div className="">
       <div className="mb-4 gap-4 mx-auto max-w-[50rem] ">
         <div className="flex justify-end gap-3">
-        <Button
+        {/* <Button
           variant="contained"
           onClick={handleOpenDialog}
           style={{ backgroundColor: "#0C66FF" }}
         >
           Create New Post
-        </Button>
+        </Button> */}
         <Button
           variant="contained"
           onClick={handleOpenDialog}

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import CodeEditor from "../Compiler/CodeEditor";
 import { runCode as runContestCode, submitCode as submitContestCode } from "../../lib/codeSubmissionApi";
 import { submitContest } from "../../lib/contestApi";
+import {ArrowLeft} from 'lucide-react'
 
 const ContestAssessmentPage = () => {
   const { contestId } = useParams();
@@ -606,8 +607,10 @@ const ContestAssessmentPage = () => {
       return;
     }
 
-    // Navigate to summary page (no alert)
-    navigate(`/contest/ongoing/${contestId}/summary`);
+    // Navigate to summary page and trigger confirmation popup there
+    navigate(`/contest/ongoing/${contestId}/summary`, {
+      state: { autoConfirm: true },
+    });
   };
 
   // Loading state
@@ -665,10 +668,14 @@ const ContestAssessmentPage = () => {
             {/* Left - Back and Navigation */}
             <div className="flex items-center gap-4">
               <button
-                onClick={() => navigate(`/contest/ongoing/${contestId}/start`)}
+                onClick={() =>
+                  navigate(`/contest/ongoing/${contestId}/summary`, {
+                    state: { autoConfirm: true },
+                  })
+                }
                 className="text-gray-600 hover:text-gray-800"
               >
-                ←
+                <ArrowLeft />
               </button>
               
               <button

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { listContests, deleteContest } from '../../lib/contestApi';
 import { useAuth } from '../../hooks/useAuth';
 import { Spinner } from '../../Components/ui/Spinner';
@@ -23,6 +23,8 @@ import {
 export default function ContestManageDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const initialContestId = state?.contestId;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [contests, setContests] = useState([]);
@@ -37,16 +39,33 @@ export default function ContestManageDashboard() {
         const res = await listContests({});
         const all = res.data || [];
         const own = all.filter(c => c.creator?._id === user?._id);
-        setContests(own);
-        if (own.length > 0 && !selectedContest) {
-          setSelectedContest(own[0]);
+
+        // Sort contests: ONGOING first, then UPCOMING, then ENDED
+        const statusOrder = { ONGOING: 0, UPCOMING: 1, ENDED: 2 };
+        const sorted = [...own].sort((a, b) => {
+          const aStatus = statusOrder[a.status] ?? 99;
+          const bStatus = statusOrder[b.status] ?? 99;
+          if (aStatus !== bStatus) return aStatus - bStatus;
+          const aTime = a.startTime ? new Date(a.startTime).getTime() : 0;
+          const bTime = b.startTime ? new Date(b.startTime).getTime() : 0;
+          return aTime - bTime;
+        });
+
+        setContests(sorted);
+        if (sorted.length > 0 && !selectedContest) {
+          const fromState = initialContestId
+            ? sorted.find(c => c._id === initialContestId)
+            : null;
+          const first = fromState || sorted[0];
+          setSelectedContest(first);
+          setActiveTab('overview');
         }
       } catch (e) {
         setError(e.response?.data?.message || e.message);
       } finally { setLoading(false); }
     };
     load();
-  }, [user?._id]);
+  }, [user?._id, initialContestId]);
 
   const onDelete = async (id) => {
     if (!window.confirm('Delete this contest?')) return;

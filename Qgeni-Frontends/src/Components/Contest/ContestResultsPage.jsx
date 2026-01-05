@@ -324,7 +324,7 @@ const ContestResultsPage = () => {
 
             {/* View Solutions Button */}
             <button className="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700">
-              View Solutions
+              {/* View Solutions */}
             </button>
           </div>
         </div>

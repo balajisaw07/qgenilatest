@@ -28,7 +28,20 @@ export function ContestsCatalog({ showOnlyMyContests = false }) {
         if (user) {
           try {
             const mres = await listMyContests();
-            setMyContests(mres.data?.contests || mres.contests || []);
+            const own = mres.data?.contests || mres.contests || [];
+
+            // Sort my contests: ONGOING first, then UPCOMING, then ENDED
+            const statusOrder = { ONGOING: 0, UPCOMING: 1, ENDED: 2 };
+            const sortedMy = [...own].sort((a, b) => {
+              const aStatus = statusOrder[a.status] ?? 99;
+              const bStatus = statusOrder[b.status] ?? 99;
+              if (aStatus !== bStatus) return aStatus - bStatus;
+              const aTime = a.startTime ? new Date(a.startTime).getTime() : 0;
+              const bTime = b.startTime ? new Date(b.startTime).getTime() : 0;
+              return aTime - bTime;
+            });
+
+            setMyContests(sortedMy);
           } catch (err) {
             // silently ignore my contests error
           }
@@ -89,7 +102,7 @@ export function ContestsCatalog({ showOnlyMyContests = false }) {
                   <button
                     onClick={(e) => {
                       e.preventDefault();
-                      navigate("/manage/contests");
+                      navigate("/manage/contests", { state: { contestId: c._id } });
                     }}
                     className="mt-3 inline-block text-blue-600 text-xs hover:underline"
                   >
