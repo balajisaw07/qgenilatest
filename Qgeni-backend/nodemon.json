@@ -1,0 +1,26 @@
+{
+  "watch": ["src"],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules/**",
+    "temp/**",
+    "debug/**",
+    "seed/**",
+    "*.test.js",
+    "*.spec.js",
+    "test-coding-contest.js",
+    "test-submit.js",
+    "update-starter-codes.js",
+    "fix-all-starter-codes.js",
+    "**/temp/**",
+    "**/code-execution/**"
+  ],
+  "exec": "node src/index.js",
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "delay": 2000,
+  "verbose": false,
+  "restartable": "rs",
+  "signal": "SIGTERM"
+}

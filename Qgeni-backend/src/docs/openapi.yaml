@@ -1,0 +1,675 @@
+openapi: 3.0.0
+info:
+  title: QGenii EdTech Platform API
+  description: Educational platform with role-based access control
+  version: 1.0.0
+  contact:
+    name: QGenii Team
+
+servers:
+  - url: http://localhost:5000
+    description: Development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Authorization header using the Bearer scheme
+
+  schemas:
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [SUPER_ADMIN, ADMIN, MENTOR, USER, HIRING_PARTNER, OTHER]
+        isApproved:
+          type: boolean
+        isBlocked:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    Category:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        image:
+          type: string
+        courseCount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    Course:
+      type: object
+      properties:
+        _id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        category:
+          type: object
+        type:
+          type: string
+          enum: [text, video]
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        price:
+          type: number
+        isPublished:
+          type: boolean
+        mentor:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                  example: John Doe
+                email:
+                  type: string
+                  example: john@example.com
+                password:
+                  type: string
+                  example: password123
+                role:
+                  type: string
+                  enum: [USER, MENTOR, HIRING_PARTNER, OTHER]
+                  default: USER
+      responses:
+        201:
+          description: User registered successfully
+        400:
+          description: Validation error
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: john@example.com
+                password:
+                  type: string
+                  example: password123
+      responses:
+        200:
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      token:
+                        type: string
+        401:
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get current user
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: User data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+        401:
+          description: Unauthorized
+
+  /admin/users:
+    get:
+      tags:
+        - Admin
+      summary: Get all users with filters
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+        - in: query
+          name: role
+          schema:
+            type: string
+        - in: query
+          name: isApproved
+          schema:
+            type: boolean
+        - in: query
+          name: isBlocked
+          schema:
+            type: boolean
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        200:
+          description: Users list
+        403:
+          description: Forbidden
+
+  /admin/users/{id}/approve:
+    patch:
+      tags:
+        - Admin
+      summary: Approve a mentor or hiring partner
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: User approved
+        404:
+          description: User not found
+
+  /admin/users/{id}/block:
+    patch:
+      tags:
+        - Admin
+      summary: Block a user
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        200:
+          description: User blocked
+        404:
+          description: User not found
+
+  /admin/users/{id}/unblock:
+    patch:
+      tags:
+        - Admin
+      summary: Unblock a user
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: User unblocked
+        404:
+          description: User not found
+
+  /admin/users/{id}/activity:
+    get:
+      tags:
+        - Admin
+      summary: Get user activity logs
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Activity logs
+        404:
+          description: User not found
+
+  /admin/metrics:
+    get:
+      tags:
+        - Admin
+      summary: Get admin dashboard metrics
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Metrics data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      totalUsers:
+                        type: number
+                      totalMentors:
+                        type: number
+                      pendingApprovals:
+                        type: number
+                      blockedUsers:
+                        type: number
+                      activeUsers:
+                        type: number
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Get all categories
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        200:
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+
+    post:
+      tags:
+        - Categories
+      summary: Create a new category
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                image:
+                  type: string
+      responses:
+        201:
+          description: Category created
+        403:
+          description: Forbidden
+
+  /categories/{slug}:
+    get:
+      tags:
+        - Categories
+      summary: Get category by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Category data
+        404:
+          description: Category not found
+
+  /categories/{id}:
+    patch:
+      tags:
+        - Categories
+      summary: Update category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                image:
+                  type: string
+                isActive:
+                  type: boolean
+      responses:
+        200:
+          description: Category updated
+        404:
+          description: Category not found
+
+    delete:
+      tags:
+        - Categories
+      summary: Delete category
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Category deleted
+        400:
+          description: Category has associated courses
+
+  /courses:
+    get:
+      tags:
+        - Courses
+      summary: Get all courses with filters
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+          description: Filter by category ID
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [text, video]
+        - in: query
+          name: level
+          schema:
+            type: string
+            enum: [beginner, intermediate, advanced]
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: Search query
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: sort
+          schema:
+            type: string
+          description: "Sort field with order (e.g., createdAt:-1)"
+      responses:
+        200:
+          description: Courses list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Course'
+
+    post:
+      tags:
+        - Courses
+      summary: Create a new course
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - description
+                - category
+                - type
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                shortDescription:
+                  type: string
+                category:
+                  type: string
+                type:
+                  type: string
+                  enum: [text, video]
+                thumbnail:
+                  type: string
+                videoUrl:
+                  type: string
+                duration:
+                  type: number
+                level:
+                  type: string
+                  enum: [beginner, intermediate, advanced]
+                price:
+                  type: number
+                isPaid:
+                  type: boolean
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        201:
+          description: Course created
+        403:
+          description: Forbidden
+
+  /courses/{id}:
+    get:
+      tags:
+        - Courses
+      summary: Get course by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Course data
+        404:
+          description: Course not found
+
+    patch:
+      tags:
+        - Courses
+      summary: Update course
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                isPublished:
+                  type: boolean
+      responses:
+        200:
+          description: Course updated
+        403:
+          description: Forbidden
+
+    delete:
+      tags:
+        - Courses
+      summary: Delete course
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Course deleted
+        403:
+          description: Forbidden
+
+  /me/heartbeat:
+    post:
+      tags:
+        - User
+      summary: Update user activity
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Activity updated
