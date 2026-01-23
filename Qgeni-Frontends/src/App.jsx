@@ -140,6 +140,9 @@ import ContactForm from './Components/ContactForm';
 // UpperNavbar
 
 import UpperNavbar from "./Components/CourseDetails/Problems/UpperNavbar.jsx";
+// Nitesh routes and imports
+import ContactPage from "./Pages/ContactPage.jsx";
+import AdminContactManagement from "./Pages/Admin/AdminContactUs.jsx";
 
 
 
@@ -198,7 +201,8 @@ const App = () => {
             index
             element={user ? <Homepage /> : <Navigate to="/login" />}
           />
-
+          <Route path="contactus" element={<ContactPage />} />
+          <Route path="/dashboard/contacts" element={<AdminContactManagement />} />
           <Route path="register" element={<Register />} />
           <Route path="login" element={<Login />} />
 

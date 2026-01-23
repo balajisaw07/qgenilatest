@@ -781,8 +781,9 @@ export default function Header() {
             <h4
               className="text-black font-bold text-xl hover:text-blue-600 cursor-pointer transition-colors uppercase tracking-wide flex-1 text-center text-nowrap"
               onClick={() =>
-                (window.location.href =
-                  "https://codeiqgenius-frontend-nitesh.vercel.app/contact-us")
+                navigate("/contactus")
+                // (window.location.href =
+                //   "https://codeiqgenius-frontend-nitesh.vercel.app/contact-us")
               }
             >
               CONTACT US
