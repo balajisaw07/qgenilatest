@@ -27,6 +27,8 @@ import userProfileRoutes from './routes/userProfile.routes.js';
 import wishlistRoutes from './routes/wishlist.routes.js';
 import compilerRoutes from './routes/compiler.routes.js'
 import skillRoutes from './routes/skill.routes.js';
+import followRoutes from './routes/follow.routes.js';
+import practiceRoutes from './routes/practice.routes.js';
 
 // Get __dirname equivalent in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -81,6 +83,10 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Public routes (no auth required)
+import userProfileController from './controllers/userProfile.controller.js';
+app.get('/public/profile/:identifier', userProfileController.getPublicProfile);
+
 // API Routes
 app.use('/auth', authRoutes);
 app.use('/me', userRoutes);
@@ -97,6 +103,8 @@ app.use('/wishlist', wishlistRoutes);
 app.use('/blogs', blogRoutes);
 app.use('/jobs', jobPostingRoutes);
 app.use('/applications', jobApplicationRoutes);
+app.use('/follow', followRoutes);
+app.use('/practice', practiceRoutes);
 
 // Error handling
 app.use(notFound);
