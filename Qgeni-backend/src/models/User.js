@@ -153,28 +153,7 @@ const userSchema = new mongoose.Schema(
         },
       ],
       default: { courses: [], contests: [], blogs: [] },
-    },
-
-    // Privacy settings
-    privacySettings: {
-      profileVisibility: {
-        type: String,
-        enum: ['public', 'private'],
-        default: 'public',
-      },
-      showEmail: {
-        type: Boolean,
-        default: false,
-      },
-      showActivity: {
-        type: Boolean,
-        default: true,
-      },
-      allowMessages: {
-        type: Boolean,
-        default: true,
-      },
-    },
+    }
   },
   {
     timestamps: true,

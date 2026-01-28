@@ -42,17 +42,4 @@ export const userProfileApi = {
   getCertificateStats: () => api.get('/certificates/stats'),
   removeCertificateFromUser: (certificateId) => api.delete(`/certificates/${certificateId}`),
   hasCertificate: (certificateId) => api.get(`/certificates/check/${certificateId}`),
-
-  // Privacy Settings APIs
-  getPrivacySettings: () => api.get('/user/privacy-settings'),
-  updatePrivacySettings: (settings) => api.put('/user/privacy-settings', settings),
-
-  // Follow APIs
-  followUser: (userId) => api.post(`/follow/${userId}`),
-  unfollowUser: (userId) => api.delete(`/follow/${userId}`),
-  checkFollowStatus: (userId) => api.get(`/follow/status/${userId}`),
-  getFollowStats: (userId) => api.get(`/follow/${userId}/stats`),
-  getFollowers: (userId, params = {}) => api.get(`/follow/${userId}/followers`, { params }),
-  getFollowing: (userId, params = {}) => api.get(`/follow/${userId}/following`, { params }),
-  toggleFollowNotifications: (userId) => api.patch(`/follow/notifications/${userId}`),
 };

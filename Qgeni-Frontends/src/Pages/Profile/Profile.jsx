@@ -854,7 +854,7 @@ overflow-y-scroll hide-scrollbar "
                 fill="#2800AE"
               />
             </svg>
-            <h4 className="text-[#2800AE] text-[1rem] font-normal"  onClick={() => window.location.href = "/user1"}>Account </h4>
+            <h4 className="text-[#2800AE] text-[1rem] font-normal">Account </h4>
           </div>
 
           {item.map((items) => {
