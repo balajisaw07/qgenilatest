@@ -143,9 +143,21 @@ import UpperNavbar from "./Components/CourseDetails/Problems/UpperNavbar.jsx";
 // Nitesh routes and imports
 import ContactPage from "./Pages/ContactPage.jsx";
 import AdminContactManagement from "./Pages/Admin/AdminContactUs.jsx";
+import PublicProfile from "./Pages/public/PublicProfile.jsx"
+import PrivacySettings from "./Pages/PrivacySettings.jsx";
+import UserProfile1 from "./Pages/profile1/UserProfile.jsx";
 
-
-
+// Admin pages
+import { AdminPracticeApproval } from "./Pages/Admin/AdminPracticeApproval.jsx";
+import { BadgeManagement } from "./Pages/Admin/BadgeManagement.jsx";
+import CreatePracticeCategory from "./Pages/Admin/CreatePracticeCategory.jsx";
+import { LeaderboardConfig } from "./Pages/Admin/LeaderboardConfig.jsx";
+import WalletDashboard from './Components/wallet/WalletDashboard';
+import CatalogBrowser from './Components/wallet/CatalogBrowser';
+import MyPurchases from './Components/wallet/MyPurchases';
+import WalletItemManager from './Components/wallet/WalletItemManager';
+import WalletConfigManager from './Components/wallet/WalletConfigManager';
+import AboutUs from "./Components/AboutUs.jsx";
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
   const { user, loading, isAdmin } = useAuth();
 
@@ -201,11 +213,14 @@ const App = () => {
             index
             element={user ? <Homepage /> : <Navigate to="/login" />}
           />
+          <Route path="user1" element={<UserProfile1 />} />
           <Route path="contactus" element={<ContactPage />} />
           <Route path="/dashboard/contacts" element={<AdminContactManagement />} />
           <Route path="register" element={<Register />} />
           <Route path="login" element={<Login />} />
-
+          <Route path="profile/:username" element={<PublicProfile />} />
+          <Route path="/profile/privacy" element={<PrivacySettings />} />
+          <Route path="/aboutus" element={<AboutUs />} />
           {/* Homepage */}
           {/* <Route index element={<HomePage />} /> */}
           <Route path="/home" element={<Home2 />} />
@@ -234,6 +249,30 @@ const App = () => {
             path="/module-test/python-output-print"
             element={<OutputPrintTest />}
           />
+           {/* Wallet routes */}
+        <Route
+          path="/wallet"
+          element={
+              <WalletDashboard />
+            
+          }
+        />
+        <Route
+          path="/wallet/catalog"
+          element={
+            
+              <CatalogBrowser />
+            
+          }
+        />
+        <Route
+          path="/wallet/purchases"
+          element={
+            
+              <MyPurchases />
+            
+          }
+        />
 
           {/* Job Portal Routes */}
           <Route path="/job-portal" element={<JobLandingPage />} />
@@ -623,6 +662,41 @@ const App = () => {
             </ProtectedRoute>
           }
         />
+
+        {/* Admin Routes */}
+        <Route
+          path="/dashboard/practice-approval"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminPracticeApproval />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/badge-management"
+          element={
+            <ProtectedRoute requireAdmin>
+              <BadgeManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/create-practice-category"
+          element={
+            <ProtectedRoute>
+              <CreatePracticeCategory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/leaderboard-config"
+          element={
+            <ProtectedRoute requireAdmin>
+              <LeaderboardConfig />
+            </ProtectedRoute>
+          }
+        />
+
         </Route>
 
 

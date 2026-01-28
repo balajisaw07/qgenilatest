@@ -7,7 +7,10 @@ import {
   CheckCircle,
   Briefcase,
   MessageSquare,
-  Medal
+  Medal,
+  ShoppingBag,
+  Coins,
+  Wallet
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -71,6 +74,42 @@ export const Sidebar = () => {
       path: '/dashboard/contacts',
       icon: MessageSquare,
       roles: ['SUPER_ADMIN', 'ADMIN'],
+    },
+    {
+      name: 'Leaderboard',
+      path: '/practice/leaderboard',
+      icon: Medal,
+      roles: ['SUPER_ADMIN', 'ADMIN', 'MENTOR', 'STUDENT', 'HIRING_PARTNER'],
+    },
+    {
+      name: 'Badage Config',
+      path: '/dashboard/badge-management',
+      icon: Medal,
+      roles: ['SUPER_ADMIN', 'ADMIN'],
+    },
+      {
+      name: 'Leaderboard Config',
+      path: '/dashboard/leaderboard-config',
+      icon: Medal,
+      roles: ['SUPER_ADMIN', 'ADMIN'],
+    },
+    {
+      name: 'Wallet Items',
+      path: '/wallet/purchases',
+      icon: ShoppingBag,
+      roles: ['SUPER_ADMIN', 'ADMIN'],
+    },
+    {
+      name: 'Coin Rewards',
+      path: '/wallet/catalog',
+      icon: Coins,
+      roles: ['SUPER_ADMIN', 'ADMIN'],
+    },
+    {
+      name: 'My Wallet',
+      path: '/wallet',
+      icon: Wallet,
+      roles: ['SUPER_ADMIN', 'ADMIN', 'MENTOR', 'STUDENT', 'HIRING_PARTNER'],
     },
     
   ];
